@@ -1847,9 +1847,11 @@ const EDITIONS=[["27","Temporada 2026/27",2026,null],["26","Temporada 2025/26",2
 function edInfo(k){return EDITIONS.find(x=>x[0]===(k||"27"))||EDITIONS[0]}
 
 function fixWages(k,data){if(+k<8||+k>17||data.wFix)return;data.wFix=1;data.P.forEach(r=>{if(r[8]>=250&&r[5]<88)r[8]/=1000})}
-async function useEdition(k){k=k||"27";if(ED_CACHE[k]){await loadPie(k);RAW=ED_CACHE[k];RAW_ED=k;_POSP=null;return true}const e=edInfo(k);let data=null;
+// Clubes, ligas y jugadores se guardan por su número en RAW: al cambiar de temporada, lo calculado y lo elegido en el menú ya no valen
+function ponEd(k){if(k!==RAW_ED)Object.assign(UI.setup,{lg:0,club:null,pid:null});RAW=ED_CACHE[k];RAW_ED=k;_POSP=SETUP_PREST=null}
+async function useEdition(k){k=k||"27";if(ED_CACHE[k]){await loadPie(k);ponEd(k);return true}const e=edInfo(k);let data=null;
   if(typeof window!=="undefined"&&window.__EDS&&window.__EDS[k])data=window.__EDS[k];else{if(!e[3]||/^__ED/.test(e[3]))throw new Error("Edición no disponible");const r=await fetch(e[3]);if(!r.ok)throw new Error("HTTP "+r.status);data=await r.json()}
-  fixWages(k,data);ED_CACHE[k]=data;await loadPie(k);RAW=data;RAW_ED=k;_POSP=null;try{await loadFuture()}catch(err){}try{await loadRetire()}catch(err){}return true}
+  fixWages(k,data);ED_CACHE[k]=data;await loadPie(k);ponEd(k);try{await loadFuture()}catch(err){}try{await loadRetire()}catch(err){}return true}
 /* ============ pierna hábil, pierna mala y filigranas ============ */
 // Un archivo por edición, en el orden de RAW.P: d, un carácter por jugador (pierna, mala y filigranas); o, uno por cada tres (origen; el 3 es «estimado»)
 const PIE_URL={"26":"datos/ad1e18352ce7dcd56d99d55fccd0a279.json","25":"datos/3e516d995f0e69187970e02b9648e9b4.json","24":"datos/a28574b03296119aabb0789a3b56a4b4.json","23":"datos/93a7a468ca78d22bcfb6a111167d5ff1.json","22":"datos/3e783bdae5ef845acea2ae59bb2f735f.json","21":"datos/323d0e7c94959fe8aba010a8ce66dd7a.json","20":"datos/c88c0ab784f7a8c164694f6457a3914e.json","19":"datos/86ae77ef6d89e47863a68de5027d8138.json","18":"datos/5d0f51db9d91d17416930acfd9e3261f.json","17":"datos/694d8608564110d1e974a8d7142083c9.json","16":"datos/016ac03a7dfb1e1e355aa4b60729b28e.json","15":"datos/eab242ac2fd655855633714b3899aa78.json","14":"datos/73273f86a502f6461a4234d582742b6a.json","13":"datos/ae959d9530094bcda40c48ff696a4a92.json","12":"datos/da06419e792188a19461c7c7adf9c079.json","11":"datos/1312f212552742a3dbbbd1b44170f8f2.json","10":"datos/e73744941f1ef0e18f4f8e71eef7bafd.json","09":"datos/c9fc6353a79b6a2ed9fad3ab343faaf7.json","08":"datos/0fa6c184e5109bc139bc6c550d71bd53.json","07":"datos/c3f70ff3b61a3ce3811efd9af6b658ea.json","06":"datos/75fdc690f1511bd5dd9c63a3b2dd1cd1.json","05":"datos/76fda98dc60dab434d99889e587fce0b.json"};
